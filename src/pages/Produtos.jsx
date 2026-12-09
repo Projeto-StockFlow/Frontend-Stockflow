@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import * as produtosService from '../services/produtosService'
 import TopBar from '../components/TopBar'
 import MovimentacaoModal from '../components/MovimentacaoModal'
+import DetalhesModal from '../components/DetalhesModal'
+import EditarProdutoModal from '../components/EditarProdutoModal'
+import ExcluirProdutoModal from '../components/ExcluirProdutoModal'
 
 const normalizar = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
@@ -11,6 +14,8 @@ export default function Produtos() {
   const [erro, setErro] = useState('')
   const [busca, setBusca] = useState('')
   const [modalMov, setModalMov] = useState(false)
+  // produto aberto: { id, tela: 'detalhes' | 'editar' | 'excluir' } ou null
+  const [aberto, setAberto] = useState(null)
   const [aviso, setAviso] = useState('')
 
   useEffect(() => {
@@ -32,7 +37,11 @@ export default function Produtos() {
     return produtos.filter((p) => !q || normalizar(p.nome).includes(q) || normalizar(p.categoria).includes(q))
   }, [produtos, busca])
 
-  const unidades = produtos.reduce((soma, p) => soma + (Number(p.quantidade) || 0), 0)
+  // Sempre o produto atual da lista (assim o modal reflete edições e movimentações)
+  const produtoAberto = aberto ? produtos.find((p) => p.id_produto === aberto.id) : null
+
+  // Totais calculados a partir dos produtos (nunca digitados à mão)
+  const unidades = produtos.reduce((soma, p) => soma + p.quantidade, 0)
 
   function selo(p) {
     if (p.quantidade === 0) return { classe: 'zero', texto: 'Sem estoque' }
@@ -48,6 +57,18 @@ export default function Produtos() {
   function movimentacaoRegistrada(produto, tipo) {
     setProdutos((lista) => lista.map((p) => (p.id_produto === produto.id_produto ? produto : p)))
     setAviso(`${tipo === 'ENTRADA' ? 'Entrada' : 'Saída'} registrada. Novo saldo: ${produto.quantidade} un.`)
+  }
+
+  function produtoAtualizado(produto) {
+    setProdutos((lista) => lista.map((p) => (p.id_produto === produto.id_produto ? produto : p)))
+    setAberto({ id: produto.id_produto, tela: 'detalhes' })
+    setAviso('Produto atualizado.')
+  }
+
+  function produtoExcluido(id) {
+    setProdutos((lista) => lista.filter((p) => p.id_produto !== id))
+    setAberto(null)
+    setAviso('Produto excluído.')
   }
 
   return (
@@ -88,16 +109,22 @@ export default function Produtos() {
           {filtrados.map((p) => {
             const s = selo(p)
             return (
-              <article key={p.id_produto} className="produto-card">
+              <button
+                key={p.id_produto}
+                type="button"
+                className="produto-card"
+                onClick={() => setAberto({ id: p.id_produto, tela: 'detalhes' })}
+                aria-label={`Ver detalhes de ${p.nome}`}
+              >
                 <div className="produto-img">
-                  {p.imagem ? <img src={p.imagem} alt={p.nome} /> : <span className="produto-inicial">{p.nome.charAt(0)}</span>}
+                  {p.imagem ? <img src={p.imagem} alt="" /> : <span className="produto-inicial">{p.nome.charAt(0)}</span>}
                   <span className={`selo ${s.classe}`}>{s.texto}</span>
                 </div>
                 <div className="produto-info">
                   <h3>{p.nome}</h3>
                   <p>{p.descricao || 'Sem descrição'}</p>
                 </div>
-              </article>
+              </button>
             )
           })}
         </div>
@@ -109,6 +136,29 @@ export default function Produtos() {
           onFechar={() => setModalMov(false)}
           onProdutoCriado={produtoCriado}
           onMovimentacao={movimentacaoRegistrada}
+        />
+      )}
+
+      {produtoAberto && aberto.tela === 'detalhes' && (
+        <DetalhesModal
+          produto={produtoAberto}
+          onFechar={() => setAberto(null)}
+          onEditar={() => setAberto({ id: aberto.id, tela: 'editar' })}
+          onExcluir={() => setAberto({ id: aberto.id, tela: 'excluir' })}
+        />
+      )}
+      {produtoAberto && aberto.tela === 'editar' && (
+        <EditarProdutoModal
+          produto={produtoAberto}
+          onFechar={() => setAberto({ id: aberto.id, tela: 'detalhes' })}
+          onSalvo={produtoAtualizado}
+        />
+      )}
+      {produtoAberto && aberto.tela === 'excluir' && (
+        <ExcluirProdutoModal
+          produto={produtoAberto}
+          onFechar={() => setAberto({ id: aberto.id, tela: 'detalhes' })}
+          onExcluido={produtoExcluido}
         />
       )}
 

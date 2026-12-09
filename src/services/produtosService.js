@@ -59,6 +59,7 @@ export async function atualizar(id, dados) {
       categoria: dados.categoria,
       estoque_minimo: Number(dados.estoque_minimo || 0),
       descricao: dados.descricao || '',
+      imagem: dados.imagem || null,
     })
     return { ...p }
   }
