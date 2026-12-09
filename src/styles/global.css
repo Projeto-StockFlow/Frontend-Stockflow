@@ -79,12 +79,12 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .abas button { border: 1px solid transparent; background: transparent; padding: 9px; border-radius: 10px; color: var(--muted); font-weight: 600; cursor: pointer; }
 .abas button[aria-selected='true'] { background: #0f1011; border-color: var(--line); color: var(--fg); }
 
-.banner { background: var(--banner) var(--listras); border-bottom: 1px solid var(--line); padding: 18px 0 22px; }
+.banner { background: var(--banner); border-bottom: 1px solid var(--line); padding: 18px 0 22px; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
 .loja { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .loja small { display: block; font-size: 0.68rem; letter-spacing: 0.14em; color: var(--muted); font-weight: 700; }
 .loja strong { font-family: var(--fonte-titulo); font-size: 1.5rem; color: var(--roxo-claro); }
-.loja-logo { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--surface) var(--listras); border: 1px solid var(--line); overflow: hidden; flex: none; }
+.loja-logo { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; flex: none; }
 .loja-logo img { width: 26px; height: auto; }
 .toolbar { display: flex; gap: 12px; flex-wrap: wrap; }
 .busca { flex: 1 1 260px; min-height: 46px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: #0f1112; }
@@ -141,3 +141,29 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .btn-texto:hover { text-decoration: underline; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; z-index: 60; max-width: 92vw; padding: 12px 18px; border-radius: 12px; background: #2a2640; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); font-weight: 600; }
 select { appearance: auto; }
+
+/* detalhes, histórico e cartão clicável */
+button.produto-card { display: block; width: 100%; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; transition: border-color 0.15s, transform 0.15s; }
+button.produto-card:hover { border-color: var(--roxo); transform: translateY(-2px); }
+.detalhe-img { position: relative; aspect-ratio: 16 / 9; display: grid; place-items: center; overflow: hidden; border-radius: 16px; background: #2a2735 var(--listras); margin-bottom: 14px; }
+.detalhe-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.detalhe-qtd { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.detalhe-qtd small { display: block; color: var(--muted); font-size: 0.78rem; }
+.detalhe-qtd strong { font-family: var(--fonte-titulo); font-size: 1.6rem; }
+.pilula { padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
+.pilula.baixo { background: #3b2a10; color: #f4b860; }
+.pilula.zero { background: var(--perigo); }
+.detalhe-dados { display: grid; grid-template-columns: 8rem 1fr; gap: 6px 12px; margin: 14px 0 0; font-size: 0.9rem; }
+.detalhe-dados dt { color: var(--muted); }
+.detalhe-dados dd { margin: 0; }
+.detalhe-desc { color: var(--muted); font-size: 0.9rem; margin: 12px 0 4px; overflow-wrap: anywhere; }
+.detalhe-titulo { font-size: 1rem; margin: 18px 0 6px; }
+.hist { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; }
+.hist li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.hist li:first-child { border-top: 0; }
+.hist strong { display: block; font-size: 0.9rem; }
+.hist small { display: block; color: var(--muted); font-size: 0.78rem; overflow-wrap: anywhere; }
+.hist-icone { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--ok-fundo); color: var(--ok-texto); font-weight: 700; }
+.hist-icone.saida { background: #3b2a10; color: #f4b860; }
+.hist-qtd { font-family: var(--fonte-titulo); font-weight: 700; color: var(--ok-texto); }
+.hist-qtd.saida { color: #f4b860; }
