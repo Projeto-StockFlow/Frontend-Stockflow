@@ -20,6 +20,7 @@ export class ApiError extends Error {
     this.data = data
   }
 }
+
 function extrairMensagem(data, status) {
   const detail = data?.detail
   if (typeof detail === 'string') return detail
@@ -33,11 +34,13 @@ function extrairMensagem(data, status) {
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',
 })
+
 api.interceptors.request.use((config) => {
   const token = tokenStorage.get()
-  if (token) config.headers.Authorization = `Bearer ${token}`
+  if (token && !config.headers.Authorization) config.headers.Authorization = `Bearer ${token}`
   return config
 })
+
 api.interceptors.response.use(
   (res) => res,
   (error) => {

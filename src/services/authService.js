@@ -7,17 +7,18 @@ export async function login(email, senha) {
     await wait()
     const v = db.vendedores.find((x) => x.email === email && x.senha === senha)
     if (!v) throw erro('E-mail ou senha incorretos.', 401)
-    const vendedor = {
-      id_vendedor: v.id_vendedor,
-      nome: v.nome,
-      nome_loja: v.nome_loja,
-      email: v.email,
-      telefone: v.telefone || '',
-    }
+    const { senha: _senha, ...vendedor } = v
     return { token: `mock-token-${v.id_vendedor}`, vendedor }
   }
-  const { data } = await api.post('/auth/login', { email, senha }, { skipUnauthorized: true })
-  return { token: data.access_token, vendedor: data.vendedor }
+
+  const { data } = await api.post('/auth/login', { email, password: senha }, { skipUnauthorized: true })
+  const token = data.access_token
+
+  const { data: v } = await api.get('/vendedores', { headers: { Authorization: `Bearer ${token}` } })
+  return {
+    token,
+    vendedor: { id_vendedor: v.id_vendedor, nome: v.nome_vendedor, nome_loja: v.nome_loja, email: v.email, telefone: v.telefone },
+  }
 }
 
 export async function cadastrar({ nome, nome_loja, email, senha, telefone }) {
@@ -28,8 +29,8 @@ export async function cadastrar({ nome, nome_loja, email, senha, telefone }) {
     return
   }
   await api.post(
-    '/vendedores',
-    { nome, nome_loja, email, senha, telefone: telefone || null },
+    '/auth/create_account',
+    { nome_vendedor: nome, nome_loja, email, senha, telefone: telefone || '' },
     { skipUnauthorized: true },
   )
 }
